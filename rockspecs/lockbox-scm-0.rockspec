@@ -13,7 +13,7 @@ A collection of cryptographic primitives and protocols written in pure Lua. This
   license = "MIT/X11"
 }
 dependencies = {
-  "lua >= 5.2"
+  "lua >= 5.3"
 }
 build = {
   type = 'builtin',
