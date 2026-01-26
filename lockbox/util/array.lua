@@ -1,8 +1,5 @@
 
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
-
-local XOR = Bit.bxor;
 
 local Array = {};
 
@@ -163,7 +160,7 @@ Array.XOR = function(a, b)
     local x = {};
 
     for k, v in pairs(a) do
-        x[k] = XOR(v, b[k]);
+        x[k] = (v ~ b[k]);
     end
 
     return x;
