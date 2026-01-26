@@ -1,113 +1,112 @@
 require("lockbox").insecure();
 
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local NOT = Bit.bnot;
-local XOR = Bit.bxor;
-local LROT = Bit.lrotate;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+local LROT = function(l, r)
+    l = l & 0xffffffff
+    r = r & 0x1f
+    return ((l << r) & 0xffffffff) | (l >> (32 - r))
+end
+
+
 
 --RIPEMD160 is little-endian
 local bytes2word = function(b0, b1, b2, b3)
-    local i = b3; i = LSHIFT(i, 8);
-    i = OR(i, b2); i = LSHIFT(i, 8);
-    i = OR(i, b1); i = LSHIFT(i, 8);
-    i = OR(i, b0);
+    local i = b3; i = (i << 8);
+    i = (i | b2); i = (i << 8);
+    i = (i | b1); i = (i << 8);
+    i = (i | b0);
     return i;
 end
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b0 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b3 = AND(word, 0xFF);
+    b0 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b3 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
 local dword2bytes = function(i)
-    local b4, b5, b6, b7 = word2bytes(math.floor(i / 0x100000000));
+    local b4, b5, b6, b7 = word2bytes(i // 0x100000000);
     local b0, b1, b2, b3 = word2bytes(i);
     return b0, b1, b2, b3, b4, b5, b6, b7;
 end
 
-local F = function(x, y, z) return XOR(x, XOR(y, z)); end
-local G = function(x, y, z) return OR(AND(x, y), AND(NOT(x), z)); end
-local H = function(x, y, z) return XOR(OR(x, NOT(y)), z); end
-local I = function(x, y, z) return OR(AND(x, z), AND(y, NOT(z))); end
-local J = function(x, y, z) return XOR(x, OR(y, NOT(z))); end
+local F = function(x, y, z) return (x ~ (y ~ z)); end
+local G = function(x, y, z) return ((x & y) | ((~x) & z)); end
+local H = function(x, y, z) return ((x | (~y)) ~ z); end
+local I = function(x, y, z) return ((x & z) | (y & (~z))); end
+local J = function(x, y, z) return (x ~ (y | (~z))); end
 
 local FF = function(a, b, c, d, e, x, s)
     a = a + F(b, c, d) + x;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local GG = function(a, b, c, d, e, x, s)
     a = a + G(b, c, d) + x + 0x5a827999;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local HH = function(a, b, c, d, e, x, s)
     a = a + H(b, c, d) + x + 0x6ed9eba1;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local II = function(a, b, c, d, e, x, s)
     a = a + I(b, c, d) + x + 0x8f1bbcdc;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local JJ = function(a, b, c, d, e, x, s)
     a = a + J(b, c, d) + x + 0xa953fd4e;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local FFF = function(a, b, c, d, e, x, s)
     a = a + F(b, c, d) + x;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local GGG = function(a, b, c, d, e, x, s)
     a = a + G(b, c, d) + x + 0x7a6d76e9;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local HHH = function(a, b, c, d, e, x, s)
     a = a + H(b, c, d) + x + 0x6d703ef3;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local III = function(a, b, c, d, e, x, s)
     a = a + I(b, c, d) + x + 0x5c4dd124;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
 local JJJ = function(a, b, c, d, e, x, s)
     a = a + J(b, c, d) + x + 0x50a28be6;
     a = LROT(a, s) + e;
-    a = AND(a, 0xFFFFFFFF);
+    a = (a & 0xFFFFFFFF);
     return a;
 end
 
@@ -303,11 +302,11 @@ local RIPEMD160 = function()
         ccc, eee = FFF(ccc, ddd, eee, aaa, bbb, X[ 9] , 11), LROT(eee, 10);
         bbb, ddd = FFF(bbb, ccc, ddd, eee, aaa, X[11] , 11), LROT(ddd, 10);
 
-        A, B, C, D, E = AND(B + cc + ddd, 0xFFFFFFFF),
-                        AND(C + dd + eee, 0xFFFFFFFF),
-                        AND(D + ee + aaa, 0xFFFFFFFF),
-                        AND(E + aa + bbb, 0xFFFFFFFF),
-                        AND(A + bb + ccc, 0xFFFFFFFF);
+        A, B, C, D, E = (B + cc + ddd & 0xFFFFFFFF),
+                        (C + dd + eee & 0xFFFFFFFF),
+                        (D + ee + aaa & 0xFFFFFFFF),
+                        (E + aa + bbb & 0xFFFFFFFF),
+                        (A + bb + ccc & 0xFFFFFFFF);
 
     end
 
