@@ -1,43 +1,43 @@
 require("lockbox").insecure();
 
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local XOR = Bit.bxor;
-local LROT = Bit.lrotate;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+local LROT = function(l, r)
+    l = l & 0xffffffff
+    r = r & 0x1f
+    return ((l << r) & 0xffffffff) | (l >> (32 - r))
+end
+
+
 
 --SHA1 is big-endian
 local bytes2word = function(b0, b1, b2, b3)
-    local i = b0; i = LSHIFT(i, 8);
-    i = OR(i, b1); i = LSHIFT(i, 8);
-    i = OR(i, b2); i = LSHIFT(i, 8);
-    i = OR(i, b3);
+    local i = b0; i = (i << 8);
+    i = (i | b1); i = (i << 8);
+    i = (i | b2); i = (i << 8);
+    i = (i | b3);
     return i;
 end
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b3 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b0 = AND(word, 0xFF);
+    b3 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b0 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
 local dword2bytes = function(i)
     local b4, b5, b6, b7 = word2bytes(i);
-    local b0, b1, b2, b3 = word2bytes(math.floor(i / 0x100000000));
+    local b0, b1, b2, b3 = word2bytes(i // 0x100000000);
     return b0, b1, b2, b3, b4, b5, b6, b7;
 end
 
-local F = function(x, y, z) return XOR(z, AND(x, XOR(y, z))); end
-local G = function(x, y, z) return XOR(x, XOR(y, z)); end
-local H = function(x, y, z) return OR(AND(x, OR(y, z)), AND(y, z)); end
-local I = function(x, y, z) return XOR(x, XOR(y, z)); end
+local F = function(x, y, z) return (z ~ (x & (y ~ z))); end
+local G = function(x, y, z) return (x ~ (y ~ z)); end
+local H = function(x, y, z) return ((x & (y | z)) | (y & z)); end
+local I = function(x, y, z) return (x ~ (y ~ z)); end
 
 local SHA1 = function()
 
@@ -66,7 +66,7 @@ local SHA1 = function()
         end
 
         for i = 16, 79 do
-            w[i] = LROT((XOR(XOR(w[i - 3], w[i - 8]), XOR(w[i - 14], w[i - 16]))), 1);
+            w[i] = LROT((((w[i - 3] ~ w[i - 8]) ~ (w[i - 14] ~ w[i - 16]))), 1);
         end
 
         for i = 0, 79 do
@@ -91,11 +91,11 @@ local SHA1 = function()
             a = temp;
         end
 
-        h0 = AND(h0 + a, 0xFFFFFFFF);
-        h1 = AND(h1 + b, 0xFFFFFFFF);
-        h2 = AND(h2 + c, 0xFFFFFFFF);
-        h3 = AND(h3 + d, 0xFFFFFFFF);
-        h4 = AND(h4 + e, 0xFFFFFFFF);
+        h0 = (h0 + a & 0xFFFFFFFF);
+        h1 = (h1 + b & 0xFFFFFFFF);
+        h2 = (h2 + c & 0xFFFFFFFF);
+        h3 = (h3 + d & 0xFFFFFFFF);
+        h4 = (h4 + e & 0xFFFFFFFF);
     end
 
     public.init = function()
