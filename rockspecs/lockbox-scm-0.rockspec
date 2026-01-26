@@ -1,19 +1,20 @@
-package = "lockbox"
-version = "scm-0"
-
-source = { url = "git+https://github.com/somesocks/lua-lockbox.git" }
-
+package = "smartthings-edge-crypto"
+version = "0.1.0-0"
+source = {
+	url = "git+https://github.com/blueyetisoftware/smartthings-edge-crypto.git",
+	tag = "0.1.0"
+}
 description = {
-  summary = "A collection of cryptographic primitives written in pure Lua",
-  detailed = [[
-A collection of cryptographic primitives and protocols written in pure Lua. This was written to provide cross-platform, tested reference implementations of many different cryptographic primitives.
-  ]],
-  homepage = "https://github.com/somesocks/lua-lockbox",
-  maintainer = "James L.",
-  license = "MIT/X11"
+	summary = "Optimized cryptographic primitives for the SmartThings Edge platform"
+	detailed = [[
+		Fork of lua-lockbox with native Lua 5.3+ bitwise operations, optimized for SmartThings Edge runtime.
+      	Faster, no external bit library dependencies, focused on Edge driver use cases (AES, HMAC, SHA).
+	]],
+	homepage = "https://github.com/blueyetisoftware/smartthings-edge-crypto.",
+	license = "MIT/X11"
 }
 dependencies = {
-  "lua >= 5.3"
+	"lua >= 5.3"
 }
 build = {
   type = 'builtin',
