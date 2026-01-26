@@ -98,7 +98,6 @@ Several weak or broken primitives are implemented in this library, for research 
  * `lockbox.padding.zero`
  * `lockbox.util.base64`
  * `lockbox.util.array`
- * `lockbox.util.bit`
  * `lockbox.util.queue`
  * `lockbox.util.stream`
 
