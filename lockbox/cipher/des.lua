@@ -2,14 +2,9 @@ require("lockbox").insecure();
 
 local Array = require("lockbox.util.array");
 
-local Bit = require("lockbox.util.bit");
 
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local XOR = Bit.bxor;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+
 
 local IN_P = {
     58, 50, 42, 34, 26, 18, 10,  2,
@@ -128,14 +123,14 @@ local unpackBytes = function(bytes)
     local bits = {};
 
     for _, b in pairs(bytes) do
-        table.insert(bits, RSHIFT(AND(b, 0x80), 7));
-        table.insert(bits, RSHIFT(AND(b, 0x40), 6));
-        table.insert(bits, RSHIFT(AND(b, 0x20), 5));
-        table.insert(bits, RSHIFT(AND(b, 0x10), 4));
-        table.insert(bits, RSHIFT(AND(b, 0x08), 3));
-        table.insert(bits, RSHIFT(AND(b, 0x04), 2));
-        table.insert(bits, RSHIFT(AND(b, 0x02), 1));
-        table.insert(bits,      AND(b, 0x01)   );
+        table.insert(bits, ((b & 0x80) >> 7));
+        table.insert(bits, ((b & 0x40) >> 6));
+        table.insert(bits, ((b & 0x20) >> 5));
+        table.insert(bits, ((b & 0x10) >> 4));
+        table.insert(bits, ((b & 0x08) >> 3));
+        table.insert(bits, ((b & 0x04) >> 2));
+        table.insert(bits, ((b & 0x02) >> 1));
+        table.insert(bits,      (b & 0x01)   );
     end
 
     return bits;
@@ -145,14 +140,14 @@ local packBytes = function(bits)
     local bytes = {}
 
     for k, _ in pairs(bits) do
-        local index = math.floor((k - 1) / 8) + 1;
-        local shift = 7 - math.fmod((k - 1), 8);
+        local index = ((k - 1) // 8) + 1;
+        local shift = 7 - ((k - 1) % 8);
 
         local bit = bits[k];
         local byte = bytes[index];
 
         if not byte then byte = 0x00; end
-        byte = OR(byte, LSHIFT(bit, shift));
+        byte = (byte | (bit << shift));
         bytes[index] = byte;
     end
 
@@ -164,129 +159,129 @@ local mix = function(LR, key)
     local ER = permute(LR, EBIT);
 
     for k, _ in pairs(ER) do
-        ER[k] = XOR(ER[k], key[k]);
+        ER[k] = (ER[k] ~ key[k]);
     end
 
     local FRK = {};
 
     local S = 0x00;
-    S = OR(S, ER[1]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5]); S = S + 1;
+    S = (S | ER[1]); S = (S << 1);
+    S = (S | ER[6]); S = (S << 1);
+    S = (S | ER[2]); S = (S << 1);
+    S = (S | ER[3]); S = (S << 1);
+    S = (S | ER[4]); S = (S << 1);
+    S = (S | ER[5]); S = S + 1;
     S = SBOX1[S];
 
-    FRK[1] = RSHIFT(AND(S, 0x08), 3);
-    FRK[2] = RSHIFT(AND(S, 0x04), 2);
-    FRK[3] = RSHIFT(AND(S, 0x02), 1);
-    FRK[4] = AND(S, 0x01);
+    FRK[1] = ((S & 0x08) >> 3);
+    FRK[2] = ((S & 0x04) >> 2);
+    FRK[3] = ((S & 0x02) >> 1);
+    FRK[4] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 6]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 6]); S = S + 1;
+    S = (S | ER[1 + 6]); S = (S << 1);
+    S = (S | ER[6 + 6]); S = (S << 1);
+    S = (S | ER[2 + 6]); S = (S << 1);
+    S = (S | ER[3 + 6]); S = (S << 1);
+    S = (S | ER[4 + 6]); S = (S << 1);
+    S = (S | ER[5 + 6]); S = S + 1;
     S = SBOX2[S];
 
-    FRK[5] = RSHIFT(AND(S, 0x08), 3);
-    FRK[6] = RSHIFT(AND(S, 0x04), 2);
-    FRK[7] = RSHIFT(AND(S, 0x02), 1);
-    FRK[8] = AND(S, 0x01);
+    FRK[5] = ((S & 0x08) >> 3);
+    FRK[6] = ((S & 0x04) >> 2);
+    FRK[7] = ((S & 0x02) >> 1);
+    FRK[8] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 12]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 12]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 12]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 12]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 12]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 12]); S = S + 1;
+    S = (S | ER[1 + 12]); S = (S << 1);
+    S = (S | ER[6 + 12]); S = (S << 1);
+    S = (S | ER[2 + 12]); S = (S << 1);
+    S = (S | ER[3 + 12]); S = (S << 1);
+    S = (S | ER[4 + 12]); S = (S << 1);
+    S = (S | ER[5 + 12]); S = S + 1;
     S = SBOX3[S];
 
-    FRK[9] = RSHIFT(AND(S, 0x08), 3);
-    FRK[10] = RSHIFT(AND(S, 0x04), 2);
-    FRK[11] = RSHIFT(AND(S, 0x02), 1);
-    FRK[12] = AND(S, 0x01);
+    FRK[9] = ((S & 0x08) >> 3);
+    FRK[10] = ((S & 0x04) >> 2);
+    FRK[11] = ((S & 0x02) >> 1);
+    FRK[12] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 18]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 18]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 18]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 18]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 18]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 18]); S = S + 1;
+    S = (S | ER[1 + 18]); S = (S << 1);
+    S = (S | ER[6 + 18]); S = (S << 1);
+    S = (S | ER[2 + 18]); S = (S << 1);
+    S = (S | ER[3 + 18]); S = (S << 1);
+    S = (S | ER[4 + 18]); S = (S << 1);
+    S = (S | ER[5 + 18]); S = S + 1;
     S = SBOX4[S];
 
-    FRK[13] = RSHIFT(AND(S, 0x08), 3);
-    FRK[14] = RSHIFT(AND(S, 0x04), 2);
-    FRK[15] = RSHIFT(AND(S, 0x02), 1);
-    FRK[16] = AND(S, 0x01);
+    FRK[13] = ((S & 0x08) >> 3);
+    FRK[14] = ((S & 0x04) >> 2);
+    FRK[15] = ((S & 0x02) >> 1);
+    FRK[16] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 24]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 24]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 24]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 24]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 24]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 24]); S = S + 1;
+    S = (S | ER[1 + 24]); S = (S << 1);
+    S = (S | ER[6 + 24]); S = (S << 1);
+    S = (S | ER[2 + 24]); S = (S << 1);
+    S = (S | ER[3 + 24]); S = (S << 1);
+    S = (S | ER[4 + 24]); S = (S << 1);
+    S = (S | ER[5 + 24]); S = S + 1;
     S = SBOX5[S];
 
-    FRK[17] = RSHIFT(AND(S, 0x08), 3);
-    FRK[18] = RSHIFT(AND(S, 0x04), 2);
-    FRK[19] = RSHIFT(AND(S, 0x02), 1);
-    FRK[20] = AND(S, 0x01);
+    FRK[17] = ((S & 0x08) >> 3);
+    FRK[18] = ((S & 0x04) >> 2);
+    FRK[19] = ((S & 0x02) >> 1);
+    FRK[20] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 30]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 30]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 30]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 30]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 30]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 30]); S = S + 1;
+    S = (S | ER[1 + 30]); S = (S << 1);
+    S = (S | ER[6 + 30]); S = (S << 1);
+    S = (S | ER[2 + 30]); S = (S << 1);
+    S = (S | ER[3 + 30]); S = (S << 1);
+    S = (S | ER[4 + 30]); S = (S << 1);
+    S = (S | ER[5 + 30]); S = S + 1;
     S = SBOX6[S];
 
-    FRK[21] = RSHIFT(AND(S, 0x08), 3);
-    FRK[22] = RSHIFT(AND(S, 0x04), 2);
-    FRK[23] = RSHIFT(AND(S, 0x02), 1);
-    FRK[24] = AND(S, 0x01);
+    FRK[21] = ((S & 0x08) >> 3);
+    FRK[22] = ((S & 0x04) >> 2);
+    FRK[23] = ((S & 0x02) >> 1);
+    FRK[24] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 36]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 36]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 36]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 36]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 36]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 36]); S = S + 1;
+    S = (S | ER[1 + 36]); S = (S << 1);
+    S = (S | ER[6 + 36]); S = (S << 1);
+    S = (S | ER[2 + 36]); S = (S << 1);
+    S = (S | ER[3 + 36]); S = (S << 1);
+    S = (S | ER[4 + 36]); S = (S << 1);
+    S = (S | ER[5 + 36]); S = S + 1;
     S = SBOX7[S];
 
-    FRK[25] = RSHIFT(AND(S, 0x08), 3);
-    FRK[26] = RSHIFT(AND(S, 0x04), 2);
-    FRK[27] = RSHIFT(AND(S, 0x02), 1);
-    FRK[28] = AND(S, 0x01);
+    FRK[25] = ((S & 0x08) >> 3);
+    FRK[26] = ((S & 0x04) >> 2);
+    FRK[27] = ((S & 0x02) >> 1);
+    FRK[28] = (S & 0x01);
 
 
     S = 0x00;
-    S = OR(S, ER[1 + 42]); S = LSHIFT(S, 1);
-    S = OR(S, ER[6 + 42]); S = LSHIFT(S, 1);
-    S = OR(S, ER[2 + 42]); S = LSHIFT(S, 1);
-    S = OR(S, ER[3 + 42]); S = LSHIFT(S, 1);
-    S = OR(S, ER[4 + 42]); S = LSHIFT(S, 1);
-    S = OR(S, ER[5 + 42]); S = S + 1;
+    S = (S | ER[1 + 42]); S = (S << 1);
+    S = (S | ER[6 + 42]); S = (S << 1);
+    S = (S | ER[2 + 42]); S = (S << 1);
+    S = (S | ER[3 + 42]); S = (S << 1);
+    S = (S | ER[4 + 42]); S = (S << 1);
+    S = (S | ER[5 + 42]); S = S + 1;
     S = SBOX8[S];
 
-    FRK[29] = RSHIFT(AND(S, 0x08), 3);
-    FRK[30] = RSHIFT(AND(S, 0x04), 2);
-    FRK[31] = RSHIFT(AND(S, 0x02), 1);
-    FRK[32] = AND(S, 0x01);
+    FRK[29] = ((S & 0x08) >> 3);
+    FRK[30] = ((S & 0x04) >> 2);
+    FRK[31] = ((S & 0x02) >> 1);
+    FRK[32] = (S & 0x01);
 
     FRK = permute(FRK, ROUND_P);
 
@@ -301,7 +296,6 @@ DES.encrypt = function(keyBlock, inputBlock)
 
     local LR = unpackBytes(inputBlock);
     local keyBits = unpackBytes(keyBlock);
-
 
     local CD = permute(keyBits, PC1);
 
@@ -328,67 +322,67 @@ DES.encrypt = function(keyBlock, inputBlock)
 
     --rounds
     local frk = mix(LR, KEY1);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY2);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY3);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY4);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY5);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY6);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY7);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY8);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY9);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY10);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY11);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY12);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY13);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY14);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY15);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY16);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
 
     --output permutation
     LR = permute(LR, OUT_P);
@@ -429,67 +423,67 @@ DES.decrypt = function(keyBlock, inputBlock)
 
     --rounds
     local frk = mix(LR, KEY16);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY15);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY14);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY13);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY12);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY11);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY10);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY9);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY8);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY7);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY6);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY5);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY4);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY3);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY2);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
     LR = permute(LR, LR_SWAP);
 
     frk = mix(LR, KEY1);
-    for k, _ in pairs(frk) do LR[k] = XOR(LR[k], frk[k]); end
+    for k, _ in pairs(frk) do LR[k] = (LR[k] ~ frk[k]); end
 
     --output permutation
     LR = permute(LR, OUT_P);
