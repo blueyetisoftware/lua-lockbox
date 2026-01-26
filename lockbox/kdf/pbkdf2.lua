@@ -1,16 +1,14 @@
-local Bit = require("lockbox.util.bit");
 local Array = require("lockbox.util.array");
 local Stream = require("lockbox.util.stream");
 
-local AND = Bit.band;
-local RSHIFT = Bit.rshift;
+
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b3 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b0 = AND(word, 0xFF);
+    b3 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b0 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
@@ -85,7 +83,9 @@ local PBKDF2 = function()
     end
 
     public.finish = function()
-        local blocks = math.ceil(dKeyLen / blockLen);
+        -- Native integer ceiling division: (a + b - 1) // b
+        -- See: https://stackoverflow.com/a/2745086
+        local blocks = (dKeyLen + blockLen - 1) // blockLen;
 
         dKey = {};
 
