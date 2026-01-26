@@ -1,16 +1,16 @@
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("HKDF Tests", function()
     local HKDF, SHA1, SHA256, Array;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for HKDF tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for HKDF tests");
 
-        HKDF = require("lockbox.kdf.hkdf");
-        SHA1 = require("lockbox.digest.sha1");
-        SHA256 = require("lockbox.digest.sha2_256");
-        Array = require("lockbox.util.array");
+        HKDF = require("crypto.kdf.hkdf");
+        SHA1 = require("crypto.digest.sha1");
+        SHA256 = require("crypto.digest.sha2_256");
+        Array = require("crypto.util.array");
     end)
 
     it("should derive keys correctly", function()

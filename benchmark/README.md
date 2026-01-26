@@ -1,6 +1,6 @@
 # Performance Benchmarking
 
-This directory contains performance benchmarking tools for lua-lockbox.
+This directory contains performance benchmarking tools for smartthings-edge-crypto.
 
 ## Files
 

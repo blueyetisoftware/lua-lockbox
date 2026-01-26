@@ -1,9 +1,9 @@
-local Stream = require("lockbox.util.stream");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
-Lockbox.ALLOW_INSECURE = true;
+local Crypto = require("crypto");
+Crypto.ALLOW_INSECURE = true;
 
-local Digest = require("lockbox.digest.md4");
+local Digest = require("crypto.digest.md4");
 
 describe("MD4 Tests", function()
     local test = {};

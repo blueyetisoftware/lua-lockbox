@@ -1,16 +1,16 @@
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("PBKDF2 Tests", function()
     local PBKDF2, HMAC, SHA1, Array;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for PBKDF2 tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for PBKDF2 tests");
 
-        PBKDF2 = require("lockbox.kdf.pbkdf2");
-        HMAC = require("lockbox.mac.hmac");
-        SHA1 = require("lockbox.digest.sha1");
-        Array = require("lockbox.util.array");
+        PBKDF2 = require("crypto.kdf.pbkdf2");
+        HMAC = require("crypto.mac.hmac");
+        SHA1 = require("crypto.digest.sha1");
+        Array = require("crypto.util.array");
     end)
 
     it("should derive keys correctly", function()

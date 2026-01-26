@@ -39,7 +39,7 @@ jobs:
     - name: Compare Performance
       uses: benchmark-action/github-action-benchmark@v1
       with:
-        name: Lua Lockbox Performance
+        name: SmartThings Edge Crypto Performance
         tool: 'customSmallerIsBetter'
         output-file-path: perf.json
         github-token: ${{ secrets.GITHUB_TOKEN }}

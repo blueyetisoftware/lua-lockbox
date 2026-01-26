@@ -1,11 +1,11 @@
-local Array = require("lockbox.util.array")
-local Stream = require("lockbox.util.stream")
-local Base64 = require("lockbox.util.base64")
+local Array = require("crypto.util.array")
+local Stream = require("crypto.util.stream")
+local Base64 = require("crypto.util.base64")
 
 describe("Base64 Tests", function()
     setup(function()
-        local Lockbox = require("lockbox")
-        assert.is_false(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE should be false for secure-only tests")
+        local Crypto = require("crypto")
+        assert.is_false(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE should be false for secure-only tests")
     end)
 
     local test_vectors = {
