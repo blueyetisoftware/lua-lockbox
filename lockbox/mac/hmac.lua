@@ -1,8 +1,6 @@
-local Bit = require("lockbox.util.bit");
 local Stream = require("lockbox.util.stream");
 local Array = require("lockbox.util.array");
 
-local XOR = Bit.bxor;
 
 local HMAC = function()
 
@@ -42,8 +40,8 @@ local HMAC = function()
         for i = 1, blockSize do
             local byte = keyStream();
             if byte == nil then byte = 0x00; end
-            outerPadding[i] = XOR(0x5C, byte);
-            innerPadding[i] = XOR(0x36, byte);
+            outerPadding[i] = (0x5C ~ byte);
+            innerPadding[i] = (0x36 ~ byte);
         end
 
         return public;
