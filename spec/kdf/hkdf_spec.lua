@@ -1,10 +1,20 @@
-local HKDF = require("lockbox.kdf.hkdf");
-local SHA1 = require("lockbox.digest.sha1");
-local SHA256 = require("lockbox.digest.sha2_256");
+local Lockbox = require("lockbox");
 
-local Array = require("lockbox.util.array");
+describe("HKDF Tests", function()
+    local HKDF, SHA1, SHA256, Array;
 
-local tests = {
+    setup(function()
+        Lockbox.ALLOW_INSECURE = true;
+        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for HKDF tests");
+
+        HKDF = require("lockbox.kdf.hkdf");
+        SHA1 = require("lockbox.digest.sha1");
+        SHA256 = require("lockbox.digest.sha2_256");
+        Array = require("lockbox.util.array");
+    end)
+
+    it("should derive keys correctly", function()
+        local tests = {
     {
         ikm = Array.fromHex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"),
         salt = Array.fromHex("000102030405060708090a0b0c"),
@@ -75,19 +85,17 @@ local tests = {
     }
 };
 
-for _, v in pairs(tests) do
-    local res = HKDF()
-                    .setDigest(v.digest)
-                    .setInputKeyMaterial(v.ikm)
-                    .setSalt(v.salt)
-                    .setInfo(v.info)
-                    .setOutputLen(v.outputLen)
-                    .finish()
-                    .asHex();
+        for _, v in pairs(tests) do
+            local res = HKDF()
+                            .setDigest(v.digest)
+                            .setInputKeyMaterial(v.ikm)
+                            .setSalt(v.salt)
+                            .setInfo(v.info)
+                            .setOutputLen(v.outputLen)
+                            .finish()
+                            .asHex();
 
-    assert(string.lower(res) == v.output,
-            string.format("TEST FAILED IKM(%s) EXPECTED(%s) ACTUAL(%s)",
-                    Array.toHex(v.ikm),
-                    v.output,
-                    res));
-end
+            assert.are.equal(string.lower(v.output), string.lower(res));
+        end
+    end)
+end)

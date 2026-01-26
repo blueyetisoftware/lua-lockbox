@@ -1,18 +1,24 @@
-local String = require("string");
-
 local Array = require("lockbox.util.array");
 local Stream = require("lockbox.util.stream");
 
-local ECBMode = require("lockbox.cipher.mode.ecb");
+local Lockbox = require("lockbox");
 
-local CBCMode = require("lockbox.cipher.mode.cbc");
+describe("DES3 Cipher Tests", function()
+    local ECBMode, CBCMode, PKCS7Padding, ZeroPadding, DES3Cipher;
 
-local PKCS7Padding = require("lockbox.padding.pkcs7");
-local ZeroPadding = require("lockbox.padding.zero");
+    setup(function()
+        Lockbox.ALLOW_INSECURE = true;
+        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for DES3 cipher tests");
 
-local DES3Cipher = require("lockbox.cipher.des3");
+        ECBMode = require("lockbox.cipher.mode.ecb");
+        CBCMode = require("lockbox.cipher.mode.cbc");
+        PKCS7Padding = require("lockbox.padding.pkcs7");
+        ZeroPadding = require("lockbox.padding.zero");
+        DES3Cipher = require("lockbox.cipher.des3");
+    end)
 
-local testVectors = {
+    it("should encrypt and decrypt correctly", function()
+        local testVectors = {
     {
         mode = ECBMode,
         key = Array.fromHex("8000000000000000"),
@@ -220,39 +226,49 @@ local testVectors = {
     }
 
 
-};
+    };
 
-for _, v in pairs(testVectors) do
+        local function runTest(v)
+            local cipher = v.mode.Cipher()
+                    .setKey(v.key)
+                    .setBlockCipher(DES3Cipher)
+                    .setPadding(v.padding);
 
-    local cipher = v.mode.Cipher()
-            .setKey(v.key)
-            .setBlockCipher(DES3Cipher)
-            .setPadding(v.padding);
+            local res = cipher
+                        .init()
+                        .update(Stream.fromArray(v.iv))
+                        .update(Stream.fromArray(v.plaintext))
+                        .finish()
+                        .asHex();
 
-    local res = cipher
-                .init()
-                .update(Stream.fromArray(v.iv))
-                .update(Stream.fromArray(v.plaintext))
-                .finish()
-                .asHex();
+            assert.are.equal(Array.toHex(v.ciphertext), res);
 
-    assert(res == Array.toHex(v.ciphertext),
-            String.format("test failed! DES encrypt expected(%s) got(%s)", Array.toHex(v.ciphertext), res));
+            local decipher = v.mode.Decipher()
+                    .setKey(v.key)
+                    .setBlockCipher(DES3Cipher)
+                    .setPadding(v.padding);
 
-    local decipher = v.mode.Decipher()
-            .setKey(v.key)
-            .setBlockCipher(DES3Cipher)
-            .setPadding(v.padding);
+            res = decipher
+                        .init()
+                        .update(Stream.fromArray(v.iv))
+                        .update(Stream.fromArray(v.ciphertext))
+                        .finish()
+                        .asBytes();
 
-    res = decipher
-                .init()
-                .update(Stream.fromArray(v.iv))
-                .update(Stream.fromArray(v.ciphertext))
-                .finish()
-                .asBytes();
+            assert.are.equal(Array.toHex(v.plaintext), Array.toHex(res));
+        end
 
-    assert(Array.toHex(res) == Array.toHex(v.plaintext),
-            String.format("test failed! DES decrypt expected(%s) got(%s)",
-            Array.toString(v.plaintext), Array.toString(res)));
+        -- ECB tests 1-8
+        for i = 1, 8 do
+            runTest(testVectors[i])
+        end
 
-end
+        -- CBC test
+        runTest(testVectors[9])
+
+        -- ECB tests 10-20
+        for i = 10, 20 do
+            runTest(testVectors[i])
+        end
+    end)
+end)

@@ -1,16 +1,22 @@
-local String = require("string");
-
 local Array = require("lockbox.util.array");
 local Stream = require("lockbox.util.stream");
 
-local ECBMode = require("lockbox.cipher.mode.ecb");
+local Lockbox = require("lockbox");
 
-local ZeroPadding = require("lockbox.padding.zero");
+describe("XTEA Cipher Tests", function()
+    local ECBMode, ZeroPadding, XTEACipher;
 
-local XTEACipher = require("lockbox.cipher.xtea");
+    setup(function()
+        Lockbox.ALLOW_INSECURE = true;
+        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for XTEA cipher tests");
 
-local testVectors = {
+        ECBMode = require("lockbox.cipher.mode.ecb");
+        ZeroPadding = require("lockbox.padding.zero");
+        XTEACipher = require("lockbox.cipher.xtea");
+    end)
 
+    it("should encrypt and decrypt correctly", function()
+        local testVectors = {
     {
         mode = ECBMode,
         key = Array.fromHex("27F917B1C1DA899360E2ACAAA6EB923D"),
@@ -59,38 +65,38 @@ local testVectors = {
         ciphertext = Array.fromHex("DEADBEEFDEADBEEF"),
         padding = ZeroPadding
     },
-};
+    };
 
-for _, v in pairs(testVectors) do
+    for _, v in ipairs(testVectors) do
+        local cipher = v.mode.Cipher()
+                .setKey(v.key)
+                .setBlockCipher(XTEACipher)
+                .setPadding(v.padding);
 
-    local cipher = v.mode.Cipher()
-            .setKey(v.key)
-            .setBlockCipher(XTEACipher)
-            .setPadding(v.padding);
+            local res = cipher
+                        .init()
+                        .update(Stream.fromArray(v.iv))
+                        .update(Stream.fromArray(v.plaintext))
+                        .finish()
+                        .asHex();
 
-    local res = cipher
-                .init()
-                .update(Stream.fromArray(v.iv))
-                .update(Stream.fromArray(v.plaintext))
-                .finish()
-                .asHex();
+            assert.are.equal(Array.toHex(v.ciphertext), res);
 
-    assert(res == Array.toHex(v.ciphertext),
-            String.format("test failed! TEA encrypt expected(%s) got(%s)", Array.toHex(v.ciphertext), res));
+            local decipher = v.mode.Decipher()
+                    .setKey(v.key)
+                    .setBlockCipher(XTEACipher)
+                    .setPadding(v.padding);
 
-    local decipher = v.mode.Decipher()
-            .setKey(v.key)
-            .setBlockCipher(XTEACipher)
-            .setPadding(v.padding);
+            local res2 = decipher
+                        .init()
+                        .update(Stream.fromArray(v.iv))
+                        .update(Stream.fromArray(v.ciphertext))
+                        .finish()
+                        .asHex();
 
-    local res2 = decipher
-                .init()
-                .update(Stream.fromArray(v.iv))
-                .update(Stream.fromArray(v.ciphertext))
-                .finish()
-                .asHex();
+            assert.are.equal(Array.toHex(v.plaintext), res2);
+    end
 
-    assert(res2 == Array.toHex(v.plaintext),
-            String.format("test failed! TEA decrypt expected(%s) got(%s)", Array.toHex(v.plaintext), res2));
-
+end)
 end
+)

@@ -1,22 +1,27 @@
-local String = require("string");
-
 local Array = require("lockbox.util.array");
 local Stream = require("lockbox.util.stream");
 
-local ECBMode = require("lockbox.cipher.mode.ecb");
-local CBCMode = require("lockbox.cipher.mode.cbc");
-local CFBMode = require("lockbox.cipher.mode.cfb");
-local OFBMode = require("lockbox.cipher.mode.ofb");
-local CTRMode = require("lockbox.cipher.mode.ctr");
-local IGEMode = require("lockbox.cipher.mode.ige");
+local Lockbox = require("lockbox");
 
+describe("AES128 Cipher Tests", function()
+    local ECBMode, CBCMode, CFBMode, OFBMode, CTRMode, IGEMode, ZeroPadding, AES128Cipher;
 
-local ZeroPadding = require("lockbox.padding.zero");
+    setup(function()
+        Lockbox.ALLOW_INSECURE = true;
+        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES128 cipher tests");
 
-local AES128Cipher = require("lockbox.cipher.aes128");
+        ECBMode = require("lockbox.cipher.mode.ecb");
+        CBCMode = require("lockbox.cipher.mode.cbc");
+        CFBMode = require("lockbox.cipher.mode.cfb");
+        OFBMode = require("lockbox.cipher.mode.ofb");
+        CTRMode = require("lockbox.cipher.mode.ctr");
+        IGEMode = require("lockbox.cipher.mode.ige");
+        ZeroPadding = require("lockbox.padding.zero");
+        AES128Cipher = require("lockbox.cipher.aes128");
+    end)
 
-
-local testVectors = {
+    it("should pass all AES128 cipher test vectors", function()
+        local testVectors = {
     {
         cipher = ECBMode.Cipher,
         decipher = ECBMode.Decipher,
@@ -223,37 +228,72 @@ local testVectors = {
     },
 
 
-};
+    };
 
-for _, v in pairs(testVectors) do
-    local cipher = v.cipher()
-            .setKey(v.key)
-            .setBlockCipher(AES128Cipher)
-            .setPadding(v.padding);
+    for _, v in ipairs(testVectors) do
+        local cipher = v.cipher()
+                .setKey(v.key)
+                .setBlockCipher(AES128Cipher)
+                .setPadding(v.padding);
 
-    local cipherOutput = cipher
-                        .init()
-                        .update(Stream.fromArray(v.iv))
-                        .update(Stream.fromArray(v.plaintext))
-                        .finish()
-                        .asHex();
+        local cipherOutput = cipher
+                            .init()
+                            .update(Stream.fromArray(v.iv))
+                            .update(Stream.fromArray(v.plaintext))
+                            .finish()
+                            .asHex();
 
-    local decipher = v.decipher()
-            .setKey(v.key)
-            .setBlockCipher(AES128Cipher)
-            .setPadding(v.padding);
+        local decipher = v.decipher()
+                .setKey(v.key)
+                .setBlockCipher(AES128Cipher)
+                .setPadding(v.padding);
 
-    local plainOutput = decipher
-                        .init()
-                        .update(Stream.fromArray(v.iv))
-                        .update(Stream.fromArray(v.ciphertext))
-                        .finish()
-                        .asHex();
+        local plainOutput = decipher
+                            .init()
+                            .update(Stream.fromArray(v.iv))
+                            .update(Stream.fromArray(v.ciphertext))
+                            .finish()
+                            .asHex();
 
-    assert(cipherOutput == Array.toHex(v.ciphertext)
-                , String.format("cipher failed!  expected(%s) got(%s)", Array.toHex(v.ciphertext), cipherOutput));
+        assert.are.equal(Array.toHex(v.ciphertext), cipherOutput);
+        assert.are.equal(Array.toHex(v.plaintext), plainOutput);
+    end
+end)
 
-    assert(plainOutput == Array.toHex(v.plaintext)
-                , String.format("decipher failed!  expected(%s) got(%s)", Array.toHex(v.plaintext), plainOutput));
+    -- ============================================================================
+    -- EDGE CASE TESTS FOR AES128
+    -- ============================================================================
 
-end
+    it("should perform round-trip encryption/decryption at various block sizes", function()
+        local roundTripKey = Array.fromHex("2b7e151628aed2a6abf7158809cf4f3c");
+        local roundTripSizes = {16, 32, 48, 64, 128};
+
+        for _, size in ipairs(roundTripSizes) do
+            local plaintext = Array.fromString(string.rep("x", size));
+
+            local cipher = ECBMode.Cipher()
+                .setKey(roundTripKey)
+                .setBlockCipher(AES128Cipher)
+                .setPadding(ZeroPadding);
+
+            local ciphertext = cipher
+                .init()
+                .update(Stream.fromArray(plaintext))
+                .finish()
+                .asBytes();
+
+            local decipher = ECBMode.Decipher()
+                .setKey(roundTripKey)
+                .setBlockCipher(AES128Cipher)
+                .setPadding(ZeroPadding);
+
+            local decrypted = decipher
+                .init()
+                .update(Stream.fromArray(ciphertext))
+                .finish()
+                .asBytes();
+
+            assert.are.equal(Array.toHex(plaintext), Array.toHex(decrypted));
+        end
+    end)
+end)
