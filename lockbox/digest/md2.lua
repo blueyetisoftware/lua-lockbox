@@ -1,6 +1,5 @@
 require("lockbox").insecure();
 
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
 
 local SUBST = {
@@ -21,7 +20,6 @@ local SUBST = {
   0xF2, 0xEF, 0xB7, 0x0E, 0x66, 0x58, 0xD0, 0xE4, 0xA6, 0x77, 0x72, 0xF8, 0xEB, 0x75, 0x4B, 0x0A,
   0x31, 0x44, 0x50, 0xB4, 0x8F, 0xED, 0x1F, 0x1A, 0xDB, 0x99, 0x8D, 0x33, 0x9F, 0x11, 0x83, 0x14 };
 
-local XOR = Bit.bxor;
 
 local MD2 = function()
 
@@ -48,7 +46,7 @@ local MD2 = function()
 
         for i = 0, 15 do
             X[i + 16] = block[i];
-            X[i + 32] = XOR(X[i], block[i]); --mix
+            X[i + 32] = (X[i] ~ block[i]); --mix
         end
 
         local t;
@@ -57,7 +55,7 @@ local MD2 = function()
         t = 0;
         for i = 0, 17 do
             for j = 0, 47 do
-                X[j] = XOR(X[j], SUBST[t + 1]);
+                X[j] = (X[j] ~ SUBST[t + 1]);
                 t = X[j];
             end
             t = (t + i) % 256;
@@ -66,7 +64,7 @@ local MD2 = function()
         --update checksum
         t = C[15];
         for i = 0, 15 do
-            C[i] = XOR(C[i], SUBST[XOR(block[i], t) + 1]);
+            C[i] = (C[i] ~ SUBST[(block[i] ~ t) + 1]);
             t = C[i];
         end
 
