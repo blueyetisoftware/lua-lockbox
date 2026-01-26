@@ -22,7 +22,7 @@ jobs:
 
     - name: Run Performance Benchmarks
       run: |
-        lua RunPerf.lua > perf_output.txt
+        lua benchmark/RunPerf.lua > perf_output.txt
         awk '/^- / {gsub("- ", ""); print $0}' perf_output.txt > perf_raw.txt
         # Create JSON for benchmark-action
         echo '[' > perf.json
