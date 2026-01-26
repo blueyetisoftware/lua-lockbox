@@ -1,9 +1,0 @@
-language: minimal
-env:
-  - LUA_VERSION='lua-5.3'
-  - LUA_VERSION='lua-5.4'
-install:
-  - script/bootstrap
-  - source .envrc
-script:
-  - script/test
