@@ -37,7 +37,6 @@ build = {
 		['lockbox.util.base64'] = 'lockbox/util/base64.lua',
 		['lockbox.util.array'] = 'lockbox/util/array.lua',
 		['lockbox.util.queue'] = 'lockbox/util/queue.lua',
-		['lockbox.util.bit'] = 'lockbox/util/bit.lua',
 		['lockbox.util.stream'] = 'lockbox/util/stream.lua',
 		['lockbox.cipher.mode.pcbc'] = 'lockbox/cipher/mode/pcbc.lua',
 		['lockbox.cipher.mode.ctr'] = 'lockbox/cipher/mode/ctr.lua',
