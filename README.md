@@ -39,6 +39,7 @@ local mac = hmac()
     :update("message")
     :finish()
     :asHex()
+```
 
 ### Differences from upstream
 
@@ -60,5 +61,5 @@ If this library saves you time on your Edge driver, consider sponsoring developm
 
 MIT (same as upstream)
 
-Original work © 2015–2024 somesocks  
-Adaptations & Edge optimizations © 2025–2026 blueyetisoftware
+Original Implementation © 2015–2024 somesocks  
+Adaptations & SmartThings Edge Optimizations © 2022–2026 blueyetisoftware (BlueYeti Software Inc.)
