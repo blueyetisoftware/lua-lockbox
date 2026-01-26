@@ -1,14 +1,14 @@
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("RIPEMD160 Tests", function()
     local Stream, Digest;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for RIPEMD160 tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for RIPEMD160 tests");
 
-        Stream = require("lockbox.util.stream");
-        Digest = require("lockbox.digest.ripemd160");
+        Stream = require("crypto.util.stream");
+        Digest = require("crypto.digest.ripemd160");
     end)
     local test = {};
 

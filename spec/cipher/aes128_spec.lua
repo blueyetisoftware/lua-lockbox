@@ -1,23 +1,23 @@
-local Array = require("lockbox.util.array");
-local Stream = require("lockbox.util.stream");
+local Array = require("crypto.util.array");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("AES128 Cipher Tests", function()
     local ECBMode, CBCMode, CFBMode, OFBMode, CTRMode, IGEMode, ZeroPadding, AES128Cipher;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES128 cipher tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES128 cipher tests");
 
-        ECBMode = require("lockbox.cipher.mode.ecb");
-        CBCMode = require("lockbox.cipher.mode.cbc");
-        CFBMode = require("lockbox.cipher.mode.cfb");
-        OFBMode = require("lockbox.cipher.mode.ofb");
-        CTRMode = require("lockbox.cipher.mode.ctr");
-        IGEMode = require("lockbox.cipher.mode.ige");
-        ZeroPadding = require("lockbox.padding.zero");
-        AES128Cipher = require("lockbox.cipher.aes128");
+        ECBMode = require("crypto.cipher.mode.ecb");
+        CBCMode = require("crypto.cipher.mode.cbc");
+        CFBMode = require("crypto.cipher.mode.cfb");
+        OFBMode = require("crypto.cipher.mode.ofb");
+        CTRMode = require("crypto.cipher.mode.ctr");
+        IGEMode = require("crypto.cipher.mode.ige");
+        ZeroPadding = require("crypto.padding.zero");
+        AES128Cipher = require("crypto.cipher.aes128");
     end)
 
     it("should pass all AES128 cipher test vectors", function()

@@ -1,10 +1,10 @@
-local Stream = require("lockbox.util.stream");
-local Digest = require("lockbox.digest.sha2_224");
+local Stream = require("crypto.util.stream");
+local Digest = require("crypto.digest.sha2_224");
 
 describe("SHA2-224 Tests", function()
     setup(function()
-        local Lockbox = require("lockbox")
-        assert.is_false(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE should be false for secure-only tests")
+        local Crypto = require("crypto")
+        assert.is_false(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE should be false for secure-only tests")
     end)
 
     local test = {};

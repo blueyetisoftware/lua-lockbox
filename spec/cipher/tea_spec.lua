@@ -1,18 +1,18 @@
-local Array = require("lockbox.util.array");
-local Stream = require("lockbox.util.stream");
+local Array = require("crypto.util.array");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("TEA Cipher Tests", function()
     local ECBMode, ZeroPadding, TEACipher;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for TEA cipher tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for TEA cipher tests");
 
-        ECBMode = require("lockbox.cipher.mode.ecb");
-        ZeroPadding = require("lockbox.padding.zero");
-        TEACipher = require("lockbox.cipher.tea");
+        ECBMode = require("crypto.cipher.mode.ecb");
+        ZeroPadding = require("crypto.padding.zero");
+        TEACipher = require("crypto.cipher.tea");
     end)
 
     it("should encrypt and decrypt correctly", function()

@@ -1,18 +1,18 @@
-local Array = require("lockbox.util.array");
-local Stream = require("lockbox.util.stream");
+local Array = require("crypto.util.array");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("XTEA Cipher Tests", function()
     local ECBMode, ZeroPadding, XTEACipher;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for XTEA cipher tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for XTEA cipher tests");
 
-        ECBMode = require("lockbox.cipher.mode.ecb");
-        ZeroPadding = require("lockbox.padding.zero");
-        XTEACipher = require("lockbox.cipher.xtea");
+        ECBMode = require("crypto.cipher.mode.ecb");
+        ZeroPadding = require("crypto.padding.zero");
+        XTEACipher = require("crypto.cipher.xtea");
     end)
 
     it("should encrypt and decrypt correctly", function()

@@ -1,22 +1,22 @@
-local Array = require("lockbox.util.array");
-local Stream = require("lockbox.util.stream");
+local Array = require("crypto.util.array");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("AES192 Cipher Tests", function()
     local ECBMode, CBCMode, CFBMode, OFBMode, CTRMode, ZeroPadding, AES192Cipher;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES192 cipher tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES192 cipher tests");
 
-        ECBMode = require("lockbox.cipher.mode.ecb");
-        CBCMode = require("lockbox.cipher.mode.cbc");
-        CFBMode = require("lockbox.cipher.mode.cfb");
-        OFBMode = require("lockbox.cipher.mode.ofb");
-        CTRMode = require("lockbox.cipher.mode.ctr");
-        ZeroPadding = require("lockbox.padding.zero");
-        AES192Cipher = require("lockbox.cipher.aes192");
+        ECBMode = require("crypto.cipher.mode.ecb");
+        CBCMode = require("crypto.cipher.mode.cbc");
+        CFBMode = require("crypto.cipher.mode.cfb");
+        OFBMode = require("crypto.cipher.mode.ofb");
+        CTRMode = require("crypto.cipher.mode.ctr");
+        ZeroPadding = require("crypto.padding.zero");
+        AES192Cipher = require("crypto.cipher.aes192");
     end)
 
     it("should encrypt and decrypt correctly", function()

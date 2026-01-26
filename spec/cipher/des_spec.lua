@@ -1,20 +1,20 @@
-local Array = require("lockbox.util.array");
-local Stream = require("lockbox.util.stream");
+local Array = require("crypto.util.array");
+local Stream = require("crypto.util.stream");
 
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("DES Cipher Tests", function()
     local ECBMode, CBCMode, PKCS7Padding, ZeroPadding, DESCipher;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for DES cipher tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for DES cipher tests");
 
-        ECBMode = require("lockbox.cipher.mode.ecb");
-        CBCMode = require("lockbox.cipher.mode.cbc");
-        PKCS7Padding = require("lockbox.padding.pkcs7");
-        ZeroPadding = require("lockbox.padding.zero");
-        DESCipher = require("lockbox.cipher.des");
+        ECBMode = require("crypto.cipher.mode.ecb");
+        CBCMode = require("crypto.cipher.mode.cbc");
+        PKCS7Padding = require("crypto.padding.pkcs7");
+        ZeroPadding = require("crypto.padding.zero");
+        DESCipher = require("crypto.cipher.des");
     end)
 
     it("should encrypt and decrypt correctly", function()

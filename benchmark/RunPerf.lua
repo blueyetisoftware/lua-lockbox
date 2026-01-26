@@ -1,17 +1,17 @@
 --[[
-  Lockbox - crude performance tests
+  Crypto - crude performance tests
 
   Based off of test_perf.lua from https://github.com/philanc/plc
-  Modified to work with Lockbox's API.
+  Modified to work with Crypto's API.
 ]]
 
 
-local Lockbox = require("lockbox")
-Lockbox.ALLOW_INSECURE = true
+local Crypto = require("crypto")
+Crypto.ALLOW_INSECURE = true
 ------------------------------------------------------------
 
-local Stream = require("lockbox.util.stream")
-local Array = require("lockbox.util.array")
+local Stream = require("crypto.util.stream")
+local Array = require("crypto.util.array")
 
 ------------------------------------------------------------
 
@@ -46,7 +46,7 @@ local iv32 = iv16:rep(2)
 ------------------------------------------------------------
 
 local function perf_digest(dig)
-    local algo = require ("lockbox.digest." .. dig)
+    local algo = require ("crypto.digest." .. dig)
     local m = plain
 
     start(dig)
@@ -57,8 +57,8 @@ end
 ------------------------------------------------------------
 
 local function perf_hmacdigest(dig)
-    local hmac = require ("lockbox.mac.hmac")
-    local algo = require ("lockbox.digest." .. dig)
+    local hmac = require ("crypto.mac.hmac")
+    local algo = require ("crypto.digest." .. dig)
 
     local key = Array.fromString(k16)
 
@@ -74,9 +74,9 @@ end
 
 local function perf_blockcipher(algo, mode, padding, params)
     local desc = string.format("%s_%s + %sPad", algo, mode, padding)
-    mode = require ("lockbox.cipher.mode." .. mode)
-    algo = require ("lockbox.cipher." .. algo)
-    padding = require ("lockbox.padding." .. padding)
+    mode = require ("crypto.cipher.mode." .. mode)
+    algo = require ("crypto.cipher." .. algo)
+    padding = require ("crypto.padding." .. padding)
 
     params = params or {}
     params.key = params.key or k16
@@ -124,7 +124,7 @@ end
 ------------------------------------------------------------
 
 local function perf_base(base)
-    local base_n = require ("lockbox.util." .. base)
+    local base_n = require ("crypto.util." .. base)
 
     local m = plain
     local encoded, decoded

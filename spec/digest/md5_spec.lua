@@ -1,14 +1,14 @@
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("MD5 Tests", function()
     local Stream, Digest;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for MD5 tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for MD5 tests");
 
-        Stream = require("lockbox.util.stream");
-        Digest = require("lockbox.digest.md5");
+        Stream = require("crypto.util.stream");
+        Digest = require("crypto.digest.md5");
     end)
 
     local test_vectors = {

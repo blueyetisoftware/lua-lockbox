@@ -1,19 +1,19 @@
-local Lockbox = require("lockbox");
+local Crypto = require("crypto");
 
 describe("HMAC Tests", function()
     local Stream, Array, HMAC, MD5, SHA1, SHA2_224, SHA2_256;
 
     setup(function()
-        Lockbox.ALLOW_INSECURE = true;
-        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for HMAC tests");
+        Crypto.ALLOW_INSECURE = true;
+        assert.is_true(Crypto.ALLOW_INSECURE, "ALLOW_INSECURE must be true for HMAC tests");
 
-        Stream = require("lockbox.util.stream")
-        Array = require("lockbox.util.array")
-        HMAC = require("lockbox.mac.hmac")
-        MD5 = require("lockbox.digest.md5")
-        SHA1 = require("lockbox.digest.sha1")
-        SHA2_224 = require("lockbox.digest.sha2_224")
-        SHA2_256 = require("lockbox.digest.sha2_256")
+        Stream = require("crypto.util.stream")
+        Array = require("crypto.util.array")
+        HMAC = require("crypto.mac.hmac")
+        MD5 = require("crypto.digest.md5")
+        SHA1 = require("crypto.digest.sha1")
+        SHA2_224 = require("crypto.digest.sha2_224")
+        SHA2_256 = require("crypto.digest.sha2_256")
     end)
 
     it("should compute HMAC correctly", function()
