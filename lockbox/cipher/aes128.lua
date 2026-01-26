@@ -1,7 +1,5 @@
 local Array = require("lockbox.util.array");
-local Bit = require("lockbox.util.bit");
 
-local XOR = Bit.bxor;
 
 local SBOX = {
  [0] = 0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
@@ -137,88 +135,88 @@ local mixCol = function(i, mix)
     b = GMUL(i[ 2], mix[ 2]);
     c = GMUL(i[ 3], mix[ 3]);
     d = GMUL(i[ 4], mix[ 4]);
-    out[ 1] = XOR(XOR(a, b), XOR(c, d));
+    out[ 1] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 1], mix[ 5]);
     b = GMUL(i[ 2], mix[ 6]);
     c = GMUL(i[ 3], mix[ 7]);
     d = GMUL(i[ 4], mix[ 8]);
-    out[ 2] = XOR(XOR(a, b), XOR(c, d));
+    out[ 2] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 1], mix[ 9]);
     b = GMUL(i[ 2], mix[10]);
     c = GMUL(i[ 3], mix[11]);
     d = GMUL(i[ 4], mix[12]);
-    out[ 3] = XOR(XOR(a, b), XOR(c, d));
+    out[ 3] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 1], mix[13]);
     b = GMUL(i[ 2], mix[14]);
     c = GMUL(i[ 3], mix[15]);
     d = GMUL(i[ 4], mix[16]);
-    out[ 4] = XOR(XOR(a, b), XOR(c, d));
+    out[ 4] = ((a ~ b) ~ (c ~ d));
 
 
     a = GMUL(i[ 5], mix[ 1]);
     b = GMUL(i[ 6], mix[ 2]);
     c = GMUL(i[ 7], mix[ 3]);
     d = GMUL(i[ 8], mix[ 4]);
-    out[ 5] = XOR(XOR(a, b), XOR(c, d));
+    out[ 5] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 5], mix[ 5]);
     b = GMUL(i[ 6], mix[ 6]);
     c = GMUL(i[ 7], mix[ 7]);
     d = GMUL(i[ 8], mix[ 8]);
-    out[ 6] = XOR(XOR(a, b), XOR(c, d));
+    out[ 6] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 5], mix[ 9]);
     b = GMUL(i[ 6], mix[10]);
     c = GMUL(i[ 7], mix[11]);
     d = GMUL(i[ 8], mix[12]);
-    out[ 7] = XOR(XOR(a, b), XOR(c, d));
+    out[ 7] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 5], mix[13]);
     b = GMUL(i[ 6], mix[14]);
     c = GMUL(i[ 7], mix[15]);
     d = GMUL(i[ 8], mix[16]);
-    out[ 8] = XOR(XOR(a, b), XOR(c, d));
+    out[ 8] = ((a ~ b) ~ (c ~ d));
 
 
     a = GMUL(i[ 9], mix[ 1]);
     b = GMUL(i[10], mix[ 2]);
     c = GMUL(i[11], mix[ 3]);
     d = GMUL(i[12], mix[ 4]);
-    out[ 9] = XOR(XOR(a, b), XOR(c, d));
+    out[ 9] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 9], mix[ 5]);
     b = GMUL(i[10], mix[ 6]);
     c = GMUL(i[11], mix[ 7]);
     d = GMUL(i[12], mix[ 8]);
-    out[10] = XOR(XOR(a, b), XOR(c, d));
+    out[10] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 9], mix[ 9]);
     b = GMUL(i[10], mix[10]);
     c = GMUL(i[11], mix[11]);
     d = GMUL(i[12], mix[12]);
-    out[11] = XOR(XOR(a, b), XOR(c, d));
+    out[11] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[ 9], mix[13]);
     b = GMUL(i[10], mix[14]);
     c = GMUL(i[11], mix[15]);
     d = GMUL(i[12], mix[16]);
-    out[12] = XOR(XOR(a, b), XOR(c, d));
+    out[12] = ((a ~ b) ~ (c ~ d));
 
 
     a = GMUL(i[13], mix[ 1]);
     b = GMUL(i[14], mix[ 2]);
     c = GMUL(i[15], mix[ 3]);
     d = GMUL(i[16], mix[ 4]);
-    out[13] = XOR(XOR(a, b), XOR(c, d));
+    out[13] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[13], mix[ 5]);
     b = GMUL(i[14], mix[ 6]);
     c = GMUL(i[15], mix[ 7]);
     d = GMUL(i[16], mix[ 8]);
-    out[14] = XOR(XOR(a, b), XOR(c, d));
+    out[14] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[13], mix[ 9]);
     b = GMUL(i[14], mix[10]);
     c = GMUL(i[15], mix[11]);
     d = GMUL(i[16], mix[12]);
-    out[15] = XOR(XOR(a, b), XOR(c, d));
+    out[15] = ((a ~ b) ~ (c ~ d));
     a = GMUL(i[13], mix[13]);
     b = GMUL(i[14], mix[14]);
     c = GMUL(i[15], mix[15]);
     d = GMUL(i[16], mix[16]);
-    out[16] = XOR(XOR(a, b), XOR(c, d));
+    out[16] = ((a ~ b) ~ (c ~ d));
 
     return out;
 end
@@ -226,25 +224,25 @@ end
 local keyRound = function(key, round)
     local out = {};
 
-    out[ 1] = XOR(key[ 1], XOR(SBOX[key[14]], RCON[round]));
-    out[ 2] = XOR(key[ 2], SBOX[key[15]]);
-    out[ 3] = XOR(key[ 3], SBOX[key[16]]);
-    out[ 4] = XOR(key[ 4], SBOX[key[13]]);
+    out[ 1] = (key[ 1] ~ (SBOX[key[14]] ~ RCON[round]));
+    out[ 2] = (key[ 2] ~ SBOX[key[15]]);
+    out[ 3] = (key[ 3] ~ SBOX[key[16]]);
+    out[ 4] = (key[ 4] ~ SBOX[key[13]]);
 
-    out[ 5] = XOR(out[ 1], key[ 5]);
-    out[ 6] = XOR(out[ 2], key[ 6]);
-    out[ 7] = XOR(out[ 3], key[ 7]);
-    out[ 8] = XOR(out[ 4], key[ 8]);
+    out[ 5] = (out[ 1] ~ key[ 5]);
+    out[ 6] = (out[ 2] ~ key[ 6]);
+    out[ 7] = (out[ 3] ~ key[ 7]);
+    out[ 8] = (out[ 4] ~ key[ 8]);
 
-    out[ 9] = XOR(out[ 5], key[ 9]);
-    out[10] = XOR(out[ 6], key[10]);
-    out[11] = XOR(out[ 7], key[11]);
-    out[12] = XOR(out[ 8], key[12]);
+    out[ 9] = (out[ 5] ~ key[ 9]);
+    out[10] = (out[ 6] ~ key[10]);
+    out[11] = (out[ 7] ~ key[11]);
+    out[12] = (out[ 8] ~ key[12]);
 
-    out[13] = XOR(out[ 9], key[13]);
-    out[14] = XOR(out[10], key[14]);
-    out[15] = XOR(out[11], key[15]);
-    out[16] = XOR(out[12], key[16]);
+    out[13] = (out[ 9] ~ key[13]);
+    out[14] = (out[10] ~ key[14]);
+    out[15] = (out[11] ~ key[15]);
+    out[16] = (out[12] ~ key[16]);
 
     return out;
 end
