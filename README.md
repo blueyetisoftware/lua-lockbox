@@ -7,6 +7,8 @@
 
 A collection of cryptographic primitives and protocols written in pure Lua.  This was written to provide cross-platform, tested reference implementations of many different cryptographic primitives.  These are written to be easy to read and easy to use, not for performance!
 
+**Requirements: Lua 5.3+** - This library uses native Lua bitwise operators introduced in Lua 5.3. LuaJIT is not supported.
+
 # Implemented Primitives
 
 Digests:
