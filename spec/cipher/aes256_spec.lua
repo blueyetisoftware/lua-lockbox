@@ -1,20 +1,26 @@
-local String = require("string");
-
 local Array = require("lockbox.util.array");
 local Stream = require("lockbox.util.stream");
 
-local ECBMode = require("lockbox.cipher.mode.ecb");
-local CBCMode = require("lockbox.cipher.mode.cbc");
-local CFBMode = require("lockbox.cipher.mode.cfb");
-local OFBMode = require("lockbox.cipher.mode.ofb");
-local CTRMode = require("lockbox.cipher.mode.ctr");
+local Lockbox = require("lockbox");
 
-local ZeroPadding = require("lockbox.padding.zero");
+describe("AES256 Cipher Tests", function()
+    local ECBMode, CBCMode, CFBMode, OFBMode, CTRMode, ZeroPadding, AES256Cipher;
 
-local AES256Cipher = require("lockbox.cipher.aes256");
+    setup(function()
+        Lockbox.ALLOW_INSECURE = true;
+        assert.is_true(Lockbox.ALLOW_INSECURE, "ALLOW_INSECURE must be true for AES256 cipher tests");
 
+        ECBMode = require("lockbox.cipher.mode.ecb");
+        CBCMode = require("lockbox.cipher.mode.cbc");
+        CFBMode = require("lockbox.cipher.mode.cfb");
+        OFBMode = require("lockbox.cipher.mode.ofb");
+        CTRMode = require("lockbox.cipher.mode.ctr");
+        ZeroPadding = require("lockbox.padding.zero");
+        AES256Cipher = require("lockbox.cipher.aes256");
+    end)
 
-local testVectors = {
+    it("should encrypt and decrypt correctly", function()
+        local testVectors = {
     {
         cipher = ECBMode.Cipher,
         decipher = ECBMode.Decipher,
@@ -179,37 +185,62 @@ local testVectors = {
     },
 
 
-};
+    };
 
-for _, v in pairs(testVectors) do
-    local cipher = v.cipher()
-            .setKey(v.key)
-            .setBlockCipher(AES256Cipher)
-            .setPadding(v.padding);
+local function runTest(v)
+            local cipher = v.cipher()
+                    .setKey(v.key)
+                    .setBlockCipher(AES256Cipher)
+                    .setPadding(v.padding);
 
-    local cipherOutput = cipher
-                        .init()
-                        .update(Stream.fromArray(v.iv))
-                        .update(Stream.fromArray(v.plaintext))
-                        .finish()
-                        .asHex();
+            local cipherOutput = cipher
+                                .init()
+                                .update(Stream.fromArray(v.iv))
+                                .update(Stream.fromArray(v.plaintext))
+                                .finish()
+                                .asHex();
 
-    local decipher = v.decipher()
-            .setKey(v.key)
-            .setBlockCipher(AES256Cipher)
-            .setPadding(v.padding);
+            local decipher = v.decipher()
+                    .setKey(v.key)
+                    .setBlockCipher(AES256Cipher)
+                    .setPadding(v.padding);
 
-    local plainOutput = decipher
-                        .init()
-                        .update(Stream.fromArray(v.iv))
-                        .update(Stream.fromHex(cipherOutput))
-                        .finish()
-                        .asHex();
+            local plainOutput = decipher
+                                .init()
+                                .update(Stream.fromArray(v.iv))
+                                .update(Stream.fromHex(cipherOutput))
+                                .finish()
+                                .asHex();
 
-    assert(cipherOutput == Array.toHex(v.ciphertext)
-                , String.format("cipher failed!  expected(%s) got(%s)", Array.toHex(v.ciphertext), cipherOutput));
+            assert.are.equal(Array.toHex(v.ciphertext), cipherOutput);
+            assert.are.equal(Array.toHex(v.plaintext), plainOutput);
+        end
 
-    assert(plainOutput == Array.toHex(v.plaintext)
-                , String.format("decipher failed!  expected(%s) got(%s)", Array.toHex(v.plaintext), plainOutput));
+        -- ECB tests
+        runTest(testVectors[1])
+        runTest(testVectors[2])
+        runTest(testVectors[3])
+        runTest(testVectors[4])
 
-end
+        -- CBC tests
+        runTest(testVectors[5])
+        runTest(testVectors[6])
+        runTest(testVectors[7])
+        runTest(testVectors[8])
+
+        -- CFB tests
+        runTest(testVectors[9])
+        runTest(testVectors[10])
+        runTest(testVectors[11])
+        runTest(testVectors[12])
+
+        -- OFB tests
+        runTest(testVectors[13])
+        runTest(testVectors[14])
+        runTest(testVectors[15])
+        runTest(testVectors[16])
+
+        -- CTR test
+        runTest(testVectors[17])
+    end)
+end)
