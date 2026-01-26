@@ -1,31 +1,27 @@
 require("lockbox").insecure();
 
-local Bit = require("lockbox.util.bit");
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local XOR = Bit.bxor;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+
+
 
 
 --NOTE: TEA is endian-dependent!
 --The spec does not seem to specify which to use.
 --It looks like most implementations use big-endian
 local bytes2word = function(b0, b1, b2, b3)
-    local i = b0; i = LSHIFT(i, 8);
-    i = OR(i, b1); i = LSHIFT(i, 8);
-    i = OR(i, b2); i = LSHIFT(i, 8);
-    i = OR(i, b3);
+    local i = b0; i = (i << 8);
+    i = (i | b1); i = (i << 8);
+    i = (i | b2); i = (i << 8);
+    i = (i | b3);
     return i;
 end
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b3 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b0 = AND(word, 0xFF);
+    b3 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b0 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
@@ -47,17 +43,17 @@ TEA.encrypt = function(key, data)
     for _ = 1, 32 do
         local temp;
 
-        sum = AND(sum + delta, 0xFFFFFFFF);
+        sum = (sum + delta & 0xFFFFFFFF);
 
         temp = z + sum;
-        temp = XOR(temp, LSHIFT(z, 4) + k0);
-        temp = XOR(temp, RSHIFT(z, 5) + k1);
-        y = AND(y + temp, 0xFFFFFFFF);
+        temp = (temp ~ (z << 4) + k0);
+        temp = (temp ~ (z >> 5) + k1);
+        y = (y + temp & 0xFFFFFFFF);
 
         temp = y + sum;
-        temp = XOR(temp, LSHIFT(y, 4) + k2);
-        temp = XOR(temp, RSHIFT(y, 5) + k3);
-        z = AND( z + temp, 0xFFFFFFFF);
+        temp = (temp ~ (y << 4) + k2);
+        temp = (temp ~ (y >> 5) + k3);
+        z = (z + temp & 0xFFFFFFFF);
     end
 
     local out = {};
@@ -73,7 +69,7 @@ TEA.decrypt = function(key, data)
     local z = bytes2word(data[5], data[6], data[7], data[8]);
 
     local delta = 0x9e3779b9;
-    local sum = 0xc6ef3720; --AND(delta*32,0xFFFFFFFF);
+    local sum = 0xc6ef3720; --(delta*32 & 0xFFFFFFFF);
 
     local k0 = bytes2word(key[ 1], key[ 2], key[ 3], key[ 4]);
     local k1 = bytes2word(key[ 5], key[ 6], key[ 7], key[ 8]);
@@ -84,16 +80,16 @@ TEA.decrypt = function(key, data)
         local temp;
 
         temp = y + sum;
-        temp = XOR(temp, LSHIFT(y, 4) + k2);
-        temp = XOR(temp, RSHIFT(y, 5) + k3);
-        z = AND(z + 0x100000000 - temp, 0xFFFFFFFF);
+        temp = (temp ~ (y << 4) + k2);
+        temp = (temp ~ (y >> 5) + k3);
+        z = (z + 0x100000000 - temp & 0xFFFFFFFF);
 
         temp = z + sum;
-        temp = XOR(temp, LSHIFT(z, 4) + k0);
-        temp = XOR(temp, RSHIFT(z, 5) + k1);
-        y = AND(y + 0x100000000 - temp, 0xFFFFFFFF);
+        temp = (temp ~ (z << 4) + k0);
+        temp = (temp ~ (z >> 5) + k1);
+        y = (y + 0x100000000 - temp & 0xFFFFFFFF);
 
-        sum = AND(sum + 0x100000000 - delta, 0xFFFFFFFF);
+        sum = (sum + 0x100000000 - delta & 0xFFFFFFFF);
     end
 
     local out = {};
