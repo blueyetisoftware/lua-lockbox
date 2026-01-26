@@ -29,7 +29,9 @@ local HKDF = function()
     end
 
     local expand = function(prk)
-        local iterations = math.ceil(outputLen / hashLen);
+        -- Native integer ceiling division: (a + b - 1) // b
+        -- See: https://stackoverflow.com/a/2745086
+        local iterations = (outputLen + hashLen - 1) // hashLen;
         local mixin = {};
         local results = {};
         local remainingBytes = outputLen;
