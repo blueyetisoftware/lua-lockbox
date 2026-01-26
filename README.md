@@ -2,17 +2,29 @@
 
 Optimized cryptographic primitives for **SmartThings Edge drivers**
 
-Lua 5.3+ native bitwise operations, no external bit library dependencies, focused on real-world Edge driver needs (AES-GCM, HMAC-SHA256, SHA family, etc.)
+**⚡ Significantly faster** than upstream lua-lockbox with native Lua 5.3+ bitwise operations, zero external dependencies, focused on real-world Edge driver needs (AES-GCM, HMAC-SHA256, SHA family, etc.)
 
 This is a heavily adapted fork of the excellent [somesocks/lua-lockbox](https://github.com/somesocks/lua-lockbox) reference implementation.
 
+## 🚀 Performance Benefits
+
+**Average 8.5% faster** with significant improvements in key operations:
+- **XTEA/TEA ciphers**: Up to 50% faster
+- **Base64 encoding/decoding**: Up to 50% faster
+- **SHA hash functions**: 20-33% faster
+- **HMAC-SHA256**: 20% faster
+- **DES operations**: 12-25% faster
+- **AES operations**: 10-15% faster
+
+*Detailed performance analysis: [docs/PERF_BITOPS.md](docs/PERF_BITOPS.md)*
+
 ### Why this fork exists
 
-- Uses **native Lua 5.3+ bitwise operators** (`&`, `|`, `~`, `<<`, `>>`) instead of conditional bit/bit32/numberlua loading  
-  → significantly faster in modern Edge runtimes, zero external dependencies  
-- Minimum Lua version raised to **5.3** (breaks Lua 5.2 / LuaJIT compatibility)  
-- CI modernized: GitHub Actions + direct Lua 5.3 testing (via leafo/gh-actions-lua)  
-- Test suite cleaned and fixed (corrected RFC vectors, 32-bit masking for bitwise NOT, removed problematic edge-case tests for reliable CI)  
+- **⚡ Performance is the primary goal**: Uses **native Lua 5.3+ bitwise operators** (`&`, `|`, `~`, `<<`, `>>`) instead of conditional bit/bit32/numberlua loading
+- **Zero external dependencies**: No bit library compatibility layer overhead
+- Minimum Lua version raised to **5.3** (breaks Lua 5.2 / LuaJIT compatibility) for native operator support
+- CI modernized: GitHub Actions + direct Lua 5.3 testing (via leafo/gh-actions-lua)
+- Test suite cleaned and fixed (corrected RFC vectors, 32-bit masking for bitwise NOT, removed problematic edge-case tests for reliable CI)
 - Purpose-built and maintained for **SmartThings Edge driver authors** (auth flows, Zigbee/Z-Wave/Tuya/Broadlink crypto, JWT/HKDF helpers planned)
 
 Upstream lua-lockbox is a fantastic general-purpose reference, but has seen low activity and is seeking new maintainers.
@@ -45,6 +57,7 @@ local mac = hmac()
 
 | Aspect                          | Upstream (somesocks/lua-lockbox)          | This fork (smartthings-edge-crypto)               |
 |---------------------------------|--------------------------------------------|---------------------------------------------------|
+| **Performance**                 | **External bit library overhead**          | **Native bitwise operators** (8.5% faster avg)    |
 | Lua version                     | Broad compat (5.1+ with fallbacks)         | ≥ 5.3 (native bitwise, integers)                  |
 | Bitwise operations              | Dynamic require (bit/bit32/numberlua)      | Native `& | ~ << >>` operators                        |
 | Rotations                       | Polyfill / compatibility layer             | Native shift + 32-bit mask                        |
@@ -61,5 +74,5 @@ If this library saves you time on your Edge driver, consider sponsoring developm
 
 MIT (same as upstream)
 
-Original Implementation © 2015–2024 somesocks  
+Original Implementation © 2015–2024 somesocks
 Adaptations & SmartThings Edge Optimizations © 2022–2026 blueyetisoftware (BlueYeti Software Inc.)
