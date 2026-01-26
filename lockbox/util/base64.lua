@@ -1,13 +1,4 @@
-local Bit = require("lockbox.util.bit");
-
 local Stream = require("lockbox.util.stream");
-
-local AND = Bit.band;
-local OR  = Bit.bor;
-local NOT = Bit.bnot;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
-
 
 local SYMBOLS = {
 [0]="A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P",
@@ -32,23 +23,23 @@ Base64.fromStream = function(stream)
 
     local byte = stream();
     while byte ~= nil do
-        bits = OR(LSHIFT(bits, 8), byte);
+        bits = ((bits << 8) | byte);
         bitCount = bitCount + 8;
         while bitCount >= 6 do
             bitCount = bitCount - 6;
-            local temp = RSHIFT(bits, bitCount);
+            local temp = (bits >> bitCount);
             table.insert(base64, LOOKUP[temp]);
-            bits = AND(bits, NOT(LSHIFT(0xFFFFFFFF, bitCount)));
+            bits = (bits & (~(0xFFFFFFFF << bitCount)));
         end
         byte = stream();
     end
 
     if (bitCount == 4) then
-        bits = LSHIFT(bits, 2);
+        bits = (bits << 2);
         table.insert(base64, LOOKUP[bits]);
         table.insert(base64, "=");
     elseif (bitCount == 2) then
-        bits = LSHIFT(bits, 4);
+        bits = (bits << 4);
         table.insert(base64, LOOKUP[bits]);
         table.insert(base64, "==");
     end
@@ -82,16 +73,16 @@ Base64.toStream = function(base64)
 
       for c in string.gmatch(base64, ".") do
           if (c == "=") then
-              bits = RSHIFT(bits, 2); bitCount = bitCount - 2;
+              bits = (bits >> 2); bitCount = bitCount - 2;
           else
-              bits = LSHIFT(bits, 6); bitCount = bitCount + 6;
-              bits = OR(bits, LOOKUP[c]);
+              bits = (bits << 6); bitCount = bitCount + 6;
+              bits = (bits | LOOKUP[c]);
           end
 
           while(bitCount >= 8) do
               bitCount = bitCount - 8;
-              local byte = RSHIFT(bits, bitCount);
-              bits = AND(bits, NOT(LSHIFT(0xFFFFFFFF, bitCount)));
+              local byte = (bits >> bitCount);
+              bits = (bits & (~(0xFFFFFFFF << bitCount)));
               yield(byte);
           end
       end
