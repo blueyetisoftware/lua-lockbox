@@ -1,4 +1,3 @@
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
 
 local CONSTANTS = {
@@ -14,35 +13,35 @@ local CONSTANTS = {
 local fmt = "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x" ..
             "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local NOT = Bit.bnot;
-local XOR = Bit.bxor;
-local RROT = Bit.rrotate;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+local RROT = function(l, r)
+    l = l & 0xffffffff
+    r = r & 0x1f
+    return (l >> r) | (0xffffffff & (l << (32 - r)))
+end
+
+
 
 --SHA2 is big-endian
 local bytes2word = function(b0, b1, b2, b3)
-    local i = b0; i = LSHIFT(i, 8);
-    i = OR(i, b1); i = LSHIFT(i, 8);
-    i = OR(i, b2); i = LSHIFT(i, 8);
-    i = OR(i, b3);
+    local i = b0; i = (i << 8);
+    i = (i | b1); i = (i << 8);
+    i = (i | b2); i = (i << 8);
+    i = (i | b3);
     return i;
 end
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b3 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b0 = AND(word, 0xFF);
+    b3 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b0 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
 local dword2bytes = function(i)
     local b4, b5, b6, b7 = word2bytes(i);
-    local b0, b1, b2, b3 = word2bytes(math.floor(i / 0x100000000));
+    local b0, b1, b2, b3 = word2bytes(i // 0x100000000);
     return b0, b1, b2, b3, b4, b5, b6, b7;
 end
 
@@ -81,17 +80,17 @@ local SHA2_224 = function()
         end
 
         for i = 16, 63 do
-            local s0 = XOR(RROT(w[i - 15], 7), XOR(RROT(w[i - 15], 18), RSHIFT(w[i - 15], 3)));
-            local s1 = XOR(RROT(w[i - 2], 17), XOR(RROT(w[i - 2], 19), RSHIFT(w[i - 2], 10)));
-            w[i] = AND(w[i - 16] + s0 + w[i - 7] + s1, 0xFFFFFFFF);
+            local s0 = (RROT(w[i - 15], 7) ~ (RROT(w[i - 15], 18) ~ (w[i - 15] >> 3)));
+            local s1 = (RROT(w[i - 2], 17) ~ (RROT(w[i - 2], 19) ~ (w[i - 2] >> 10)));
+            w[i] = (w[i - 16] + s0 + w[i - 7] + s1 & 0xFFFFFFFF);
         end
 
         for i = 0, 63 do
-            local s1 = XOR(RROT(e, 6), XOR(RROT(e, 11), RROT(e, 25)));
-            local ch = XOR(AND(e, f), AND(NOT(e), g));
+            local s1 = (RROT(e, 6) ~ (RROT(e, 11) ~ RROT(e, 25)));
+            local ch = ((e & f) ~ ((~e) & g));
             local temp1 = h + s1 + ch + CONSTANTS[i + 1] + w[i];
-            local s0 = XOR(RROT(a, 2), XOR(RROT(a, 13), RROT(a, 22)));
-            local maj = XOR(AND(a, b), XOR(AND(a, c), AND(b, c)));
+            local s0 = (RROT(a, 2) ~ (RROT(a, 13) ~ RROT(a, 22)));
+            local maj = ((a & b) ~ ((a & c) ~ (b & c)));
             local temp2 = s0 + maj;
 
             h = g;
@@ -104,14 +103,14 @@ local SHA2_224 = function()
             a = temp1 + temp2;
         end
 
-        h0 = AND(h0 + a, 0xFFFFFFFF);
-        h1 = AND(h1 + b, 0xFFFFFFFF);
-        h2 = AND(h2 + c, 0xFFFFFFFF);
-        h3 = AND(h3 + d, 0xFFFFFFFF);
-        h4 = AND(h4 + e, 0xFFFFFFFF);
-        h5 = AND(h5 + f, 0xFFFFFFFF);
-        h6 = AND(h6 + g, 0xFFFFFFFF);
-        h7 = AND(h7 + h, 0xFFFFFFFF);
+        h0 = (h0 + a & 0xFFFFFFFF);
+        h1 = (h1 + b & 0xFFFFFFFF);
+        h2 = (h2 + c & 0xFFFFFFFF);
+        h3 = (h3 + d & 0xFFFFFFFF);
+        h4 = (h4 + e & 0xFFFFFFFF);
+        h5 = (h5 + f & 0xFFFFFFFF);
+        h6 = (h6 + g & 0xFFFFFFFF);
+        h7 = (h7 + h & 0xFFFFFFFF);
     end
 
     public.init = function()
