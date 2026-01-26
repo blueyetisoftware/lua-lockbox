@@ -1,43 +1,42 @@
 require("lockbox").insecure();
 
-local Bit = require("lockbox.util.bit");
 local Queue = require("lockbox.util.queue");
 
-local AND = Bit.band;
-local OR  = Bit.bor;
-local NOT = Bit.bnot;
-local XOR = Bit.bxor;
-local LROT = Bit.lrotate;
-local LSHIFT = Bit.lshift;
-local RSHIFT = Bit.rshift;
+local LROT = function(l, r)
+    l = l & 0xffffffff
+    r = r & 0x1f
+    return ((l << r) & 0xffffffff) | (l >> (32 - r))
+end
+
+
 
 --MD4 is little-endian
 local bytes2word = function(b0, b1, b2, b3)
-    local i = b3; i = LSHIFT(i, 8);
-    i = OR(i, b2); i = LSHIFT(i, 8);
-    i = OR(i, b1); i = LSHIFT(i, 8);
-    i = OR(i, b0);
+    local i = b3; i = (i << 8);
+    i = (i | b2); i = (i << 8);
+    i = (i | b1); i = (i << 8);
+    i = (i | b0);
     return i;
 end
 
 local word2bytes = function(word)
     local b0, b1, b2, b3;
-    b0 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b1 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b2 = AND(word, 0xFF); word = RSHIFT(word, 8);
-    b3 = AND(word, 0xFF);
+    b0 = (word & 0xFF); word = (word >> 8);
+    b1 = (word & 0xFF); word = (word >> 8);
+    b2 = (word & 0xFF); word = (word >> 8);
+    b3 = (word & 0xFF);
     return b0, b1, b2, b3;
 end
 
 local dword2bytes = function(i)
-    local b4, b5, b6, b7 = word2bytes(math.floor(i / 0x100000000));
+    local b4, b5, b6, b7 = word2bytes(i // 0x100000000);
     local b0, b1, b2, b3 = word2bytes(i);
     return b0, b1, b2, b3, b4, b5, b6, b7;
 end
 
-local F = function(x, y, z) return OR(AND(x, y), AND(NOT(x), z)); end
-local G = function(x, y, z) return OR(AND(x, y), OR(AND(x, z), AND(y, z))); end
-local H = function(x, y, z) return XOR(x, XOR(y, z)); end
+local F = function(x, y, z) return ((x & y) | ((~x) & z)); end
+local G = function(x, y, z) return ((x & y) | ((x & z) | (y & z))); end
+local H = function(x, y, z) return (x ~ (y ~ z)); end
 
 
 local MD4 = function()
@@ -125,10 +124,10 @@ local MD4 = function()
         b = LROT(b + H(c, d, a) + X[15] + 0x6ED9EBA1, 15);
 
 
-        A = AND(A + a, 0xFFFFFFFF);
-        B = AND(B + b, 0xFFFFFFFF);
-        C = AND(C + c, 0xFFFFFFFF);
-        D = AND(D + d, 0xFFFFFFFF);
+        A = (A + a & 0xFFFFFFFF);
+        B = (B + b & 0xFFFFFFFF);
+        C = (C + c & 0xFFFFFFFF);
+        D = (D + d & 0xFFFFFFFF);
     end
 
     public.init = function()
