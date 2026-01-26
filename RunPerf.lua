@@ -18,16 +18,17 @@ local Array = require("lockbox.util.array")
 local function pf(...) print(string.format(...)) end
 
 local start, done do
-  local c0, desc, cmt
-  start = function (d, c)
-      desc = d
-      cmt = c and "-- " .. c or "" --optional comment
-      c0 = os.clock()
-  end
-  done = function ()
-      local dc = os.clock() - c0
-      pf("- %-30s %7.1f  %s", desc, dc, cmt)
-  end
+    local c0, desc, cmt
+    start = function (d, c)
+            desc = d
+            cmt = c or "" -- optional comment
+            c0 = os.clock()
+    end
+    done = function ()
+            local dc = os.clock() - c0
+            -- Print in format: '- <TestName>  <TimeInSeconds>  <Comment>'
+            pf("- %s  %.3f  %s", desc, dc, cmt)
+    end
 end
 
 

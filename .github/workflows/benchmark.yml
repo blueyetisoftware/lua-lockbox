@@ -1,0 +1,58 @@
+name: Performance Benchmarks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+      - main
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
+
+    - name: Setup Lua for Benchmarks
+      uses: leafo/gh-actions-lua@v10
+      with:
+        luaVersion: 5.3
+
+    - name: Run Performance Benchmarks
+      run: |
+        lua RunPerf.lua > perf_output.txt
+        awk '/^- / {gsub("- ", ""); print $0}' perf_output.txt > perf_raw.txt
+        # Create JSON for benchmark-action
+        echo '[' > perf.json
+        awk -F'  +' 'NR>1{printf ",\n"} {printf "  {\"name\": \"%s\", \"value\": %s, \"unit\": \"s\"}", $1, $2}' perf_raw.txt >> perf.json
+        echo '' >> perf.json
+        echo ']' >> perf.json
+
+    - name: Store Benchmark Results
+      uses: actions/upload-artifact@v4
+      with:
+        name: perf-results
+        path: perf.json
+
+    - name: Compare Performance
+      uses: benchmark-action/github-action-benchmark@v1
+      with:
+        name: Lua Lockbox Performance
+        tool: 'customSmallerIsBetter'
+        output-file-path: perf.json
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        auto-push: ${{ github.event_name == 'push' }}
+        benchmark-data-dir-path: benchmarks
+        alert-threshold: '110%'
+        fail-on-alert: true
+        comment-on-alert: true
+        external-data-json-path: ${{ github.event_name == 'pull_request' && 'benchmark-baseline.json' || '' }}
+    
+    - name: Update Baseline Cache
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/cache@v4
+      with:
+        path: benchmark-baseline.json
+        key: benchmark-baseline-main
