@@ -71,7 +71,14 @@ local mac = hmac()
 
 ### Sponsorship
 
-If this library saves you time on your Edge driver, consider sponsoring development via [GitHub Sponsors](https://github.com/sponsors/blueyetisoftware). Sponsors help prioritize new helpers (HKDF, common auth patterns, etc.) and protocol starters.
+If this library saves you time on your Edge driver, consider sponsoring development. Sponsors help prioritize new helpers (HKDF, common auth patterns, etc.) and protocol starters.
+
+<a href="https://github.com/sponsors/blueyetisoftware?utm_source=st-forum&utm_campaign=lua-aes-library&utm_content=234457&utm_medium=forum-thread">
+  <img src="https://img.shields.io/badge/GitHub%20Sponsor-30363D?style=for-the-badge&logo=GitHub-Sponsors&logoColor=EA4AAA" alt="GitHub Sponsor" height="40">
+</a>
+<a href="https://www.buymeacoffee.com/blueyetisoftware?utm_source=st-forum&utm_campaign=lua-aes-library&utm_content=234457&utm_medium=forum-thread">
+  <img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee" height="40">
+</a>
 
 ### License
 
