@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1769472522197,
+  "lastUpdate": 1769472552433,
   "repoUrl": "https://github.com/blueyetisoftware/smartthings-edge-crypto",
   "entries": {
     "Lua Lockbox Performance": [
@@ -1948,6 +1948,250 @@ window.BENCHMARK_DATA = {
           {
             "name": "base64 encoding",
             "value": 0.425,
+            "unit": "s"
+          },
+          {
+            "name": "base64 decoding",
+            "value": 0.427,
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "jason@blueyetisoftware.com",
+            "name": "Jason Tipton",
+            "username": "blueyetisoftware"
+          },
+          "committer": {
+            "email": "jason@blueyetisoftware.com",
+            "name": "Jason Tipton",
+            "username": "blueyetisoftware"
+          },
+          "distinct": true,
+          "id": "e4765f4453e9706cec777e9357fc509602190abb",
+          "message": "Update GitHub Actions to use 'main' branch instead of 'master'",
+          "timestamp": "2026-01-26T15:08:07-09:00",
+          "tree_id": "73c6376b629f8fcebf881b2855f6ea85481f6de4",
+          "url": "https://github.com/blueyetisoftware/smartthings-edge-crypto/commit/e4765f4453e9706cec777e9357fc509602190abb"
+        },
+        "date": 1769472551618,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "md2",
+            "value": 2.623,
+            "unit": "s"
+          },
+          {
+            "name": "md4",
+            "value": 0.362,
+            "unit": "s"
+          },
+          {
+            "name": "md5",
+            "value": 0.47,
+            "unit": "s"
+          },
+          {
+            "name": "sha1",
+            "value": 0.665,
+            "unit": "s"
+          },
+          {
+            "name": "sha2_224",
+            "value": 1.05,
+            "unit": "s"
+          },
+          {
+            "name": "sha2_256",
+            "value": 1.055,
+            "unit": "s"
+          },
+          {
+            "name": "ripemd128",
+            "value": 0.569,
+            "unit": "s"
+          },
+          {
+            "name": "ripemd160",
+            "value": 0.78,
+            "unit": "s"
+          },
+          {
+            "name": "hmac_md5",
+            "value": 0.471,
+            "unit": "s"
+          },
+          {
+            "name": "hmac_sha1",
+            "value": 0.661,
+            "unit": "s"
+          },
+          {
+            "name": "hmac_sha2_224",
+            "value": 1.098,
+            "unit": "s"
+          },
+          {
+            "name": "hmac_sha2_256",
+            "value": 1.06,
+            "unit": "s"
+          },
+          {
+            "name": "des_ecb + zeroPad encrypt",
+            "value": 1.426,
+            "unit": "s"
+          },
+          {
+            "name": "des_ecb + zeroPad decrypt",
+            "value": 1.426,
+            "unit": "s"
+          },
+          {
+            "name": "des_cbc + zeroPad encrypt",
+            "value": 1.416,
+            "unit": "s"
+          },
+          {
+            "name": "des_cbc + zeroPad decrypt",
+            "value": 1.415,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ecb + zeroPad encrypt",
+            "value": 0.922,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ecb + zeroPad decrypt",
+            "value": 1.049,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cbc + zeroPad encrypt",
+            "value": 0.928,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cbc + zeroPad decrypt",
+            "value": 1.058,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cfb + zeroPad encrypt",
+            "value": 0.928,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cfb + zeroPad decrypt",
+            "value": 0.928,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ofb + zeroPad encrypt",
+            "value": 0.93,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ofb + zeroPad decrypt",
+            "value": 0.93,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ctr + zeroPad encrypt",
+            "value": 0.924,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ctr + zeroPad decrypt",
+            "value": 0.936,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ige + zeroPad encrypt",
+            "value": 0.939,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_ige + zeroPad decrypt",
+            "value": 1.069,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cbc + pkcs7Pad encrypt",
+            "value": 0.92,
+            "unit": "s"
+          },
+          {
+            "name": "aes128_cbc + pkcs7Pad decrypt",
+            "value": 1.035,
+            "unit": "s"
+          },
+          {
+            "name": "aes256_cbc + zeroPad encrypt",
+            "value": 1.449,
+            "unit": "s"
+          },
+          {
+            "name": "aes256_cbc + zeroPad decrypt",
+            "value": 1.631,
+            "unit": "s"
+          },
+          {
+            "name": "aes256_ctr + zeroPad encrypt",
+            "value": 1.456,
+            "unit": "s"
+          },
+          {
+            "name": "aes256_ctr + zeroPad decrypt",
+            "value": 1.479,
+            "unit": "s"
+          },
+          {
+            "name": "tea_ecb + zeroPad encrypt",
+            "value": 0.574,
+            "unit": "s"
+          },
+          {
+            "name": "tea_ecb + zeroPad decrypt",
+            "value": 0.616,
+            "unit": "s"
+          },
+          {
+            "name": "tea_cbc + zeroPad encrypt",
+            "value": 0.627,
+            "unit": "s"
+          },
+          {
+            "name": "tea_cbc + zeroPad decrypt",
+            "value": 0.662,
+            "unit": "s"
+          },
+          {
+            "name": "xtea_ecb + zeroPad encrypt",
+            "value": 0.634,
+            "unit": "s"
+          },
+          {
+            "name": "xtea_ecb + zeroPad decrypt",
+            "value": 0.661,
+            "unit": "s"
+          },
+          {
+            "name": "xtea_cbc + zeroPad encrypt",
+            "value": 0.686,
+            "unit": "s"
+          },
+          {
+            "name": "xtea_cbc + zeroPad decrypt",
+            "value": 0.725,
+            "unit": "s"
+          },
+          {
+            "name": "base64 encoding",
+            "value": 0.442,
             "unit": "s"
           },
           {
